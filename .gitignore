@@ -1,0 +1,4 @@
+clicks-*.csv
+meta-*.json
+__pycache__/
+*.pyc
