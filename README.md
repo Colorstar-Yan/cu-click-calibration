@@ -8,7 +8,8 @@
 
 ```
 cu-click-calibration/
-├─ cu_calibrate.py     靶标 + 观测脚本本体
+├─ cu_calibrate.py     靶标 + 观测脚本本体（纯标准库）
+├─ frame_grid.py        截图帧坐标网格叠加（草案，需 Pillow）
 ├─ README.md
 ├─ LICENSE
 └─ .gitignore           运行产生的 CSV / meta 不进仓库
@@ -16,8 +17,27 @@ cu-click-calibration/
 
 ## 环境与依赖
 
-- Windows（脚本调用 Win32 `GetCursorPos` / `EnumDisplaySettings`）
-- Python 3.12+，标准库 `tkinter`、`ctypes`、`csv`、`json`、`datetime`
+- Windows（`cu_calibrate.py` 调用 Win32 `GetCursorPos` / `EnumDisplaySettings`）
+- Python 3.12+
+- `cu_calibrate.py`：只用标准库 `tkinter`、`ctypes`、`csv`、`json`、`datetime`
+- `frame_grid.py`：需要 Pillow（本机已装 12.2.0）；纯图像处理，不截屏、不点鼠标、不联网
+
+## frame_grid.py：帧图坐标网格
+
+给一张 CU 截图帧叠 X/Y 网格线和刻度，辅助肉眼核对目标大致区间。**精确落点仍由代码量 bbox 中心决定，网格只做视觉参考，不拿网格估点。**
+
+```powershell
+# 用校准 meta 里的尺寸和缩放
+python frame_grid.py shot.png --meta meta-xxxx.json
+
+# 或手动指定逻辑/物理桌面尺寸
+python frame_grid.py shot.png --logical 1536 960 --physical 1920 1200 --scale 1.25 --step 100
+
+# 刻度改用物理坐标
+python frame_grid.py shot.png --unit physical --step 200 --out shot_grid.png
+```
+
+前提：帧 ↔ 桌面的映射系数要来自校准记录；纵向映射是否仍有固定偏差未闭环之前，刻度只作参考。
 
 ## 快速开始
 
